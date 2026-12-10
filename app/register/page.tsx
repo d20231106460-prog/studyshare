@@ -55,7 +55,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div Name="min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden bg-[#050914] text-gray-100 font-sans">
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden bg-[#050914] text-gray-100 font-sans">
       {/* Mengatasi masalah latar belakang putih daripada browser autofill */}
       <style jsx global>{`
         input:-webkit-autofill,
@@ -70,69 +70,72 @@ export default function RegisterPage() {
       `}</style>
 
       {/* Ambient Glow Effects */}
-      <div ="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,242,254,0.12)_0%,rgba(5,9,20,0)_70%)] -top-[150px] -left-[150px] rounded-full pointer-events-none"></div>
-      <div ="absolute w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(79,172,254,0.1)_0%,rgba(5,9,20,0)_70%)] -bottom-[200px] -right-[150px] rounded-full pointer-events-none"></div>
+      <div className="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,242,254,0.12)_0%,rgba(5,9,20,0)_70%)] -top-[150px] -left-[150px] rounded-full pointer-events-none"></div>
+      <div className="absolute w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(79,172,254,0.1)_0%,rgba(5,9,20,0)_70%)] -bottom-[200px] -right-[150px] rounded-full pointer-events-none"></div>
 
       {/* Main Container Card (Side-by-Side Glassmorphism Layout) */}
-      <div ="w-full max-w-5xl bg-[#0c1427]/85 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] relative z-10 my-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
+      <div className="w-full max-w-5xl bg-[#0c1427]/85 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] relative z-10 my-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
         {/* ================= LEFT PANEL: BRANDING & LOGO ================= */}
-        <div ="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
+        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
           <div>
-            <span ="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
+            <span className="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
               PLATFORM PERKONGSIAN NOTA PEMBELAJARAN
             </span>
           </div>
 
-          <div ="my-8 flex flex-col items-center justify-center text-center">
+          <div className="my-8 flex flex-col items-center justify-center text-center">
             {/* Fail gambar logo.jpg daripada folder public */}
-            <div ="relative group cursor-pointer mb-3">
-              <div ="absolute -inset-2 bg-gradient-to-r from-cyan-400 to-blue-600 rounded-3xl blur-md opacity-20 group-hover:opacity-40 transition duration-500"></div>
-              <div ="relative p-2 flex items-center justify-center">
+            <div className="relative group cursor-pointer mb-3">
+              <div className="absolute -inset-2 bg-gradient-to-r from-cyan-400 to-blue-600 rounded-3xl blur-md opacity-20 group-hover:opacity-40 transition duration-500"></div>
+              <div className="relative p-2 flex items-center justify-center">
                 <img
-                  src="/logo.jpg"
-                  alt="StudyShare Logo"
-                  ="w-48 sm:w-56 h-auto object-contain drop-shadow-[0_0_20px_rgba(0,242,254,0.3)]"
+                  srcclassName="/logo.jpg"
+                  altclassName="StudyShare Logo"
+                  className="w-48 sm:w-56 h-auto object-contain drop-shadow-[0_0_20px_rgba(0,242,254,0.3)]"
                 />
               </div>
             </div>
 
-            <div ="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
-              <h3 ="text-gray-200 font-semibold text-base sm:text-lg">
+            <div className="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
+              <h3 className="text-gray-200 font-semibold text-base sm:text-lg">
                 Pusat Rujukan &amp; Perkongsian Ilmu Akademik Terlengkap
               </h3>
-              <p ="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
                 Sertai komuniti akademikal untuk berkongsi nota, kolaborasi
                 tugasan, dan meningkatkan gred bersama.
               </p>
             </div>
           </div>
 
-          <div ="text-xs text-gray-500 text-center lg:text-left">
+          <div className="text-xs text-gray-500 text-center lg:text-left">
             &copy; 2026 StudyShare Inc. Hak Cipta Terpelihara.
           </div>
         </div>
 
         {/* ================= RIGHT PANEL: REGISTER FORM ================= */}
-        <div ="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40">
-          <div ="max-w-md w-full mx-auto space-y-5">
+        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40">
+          <div className="max-w-md w-full mx-auto space-y-5">
             {/* Form Header */}
             <div>
-              <h2 ="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 Daftar Akaun
               </h2>
-              <p ="text-sm text-gray-400 mt-1">
+              <p className="text-sm text-gray-400 mt-1">
                 Cipta akaun StudyShare baharu untuk bermula.
               </p>
             </div>
 
             {/* Error Alert Box */}
             {errorMsg && (
-              <div ="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs sm:text-sm flex items-center gap-2.5">
-                <svg ="w-4 h-4 shrink-0 fill-current" viewBox="0 0 20 20">
+              <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs sm:text-sm flex items-center gap-2.5">
+                <svg
+                  className="w-4 h-4 shrink-0 fill-current"
+                  viewBoxclassName="0 0 20 20"
+                >
                   <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
+                    fillRuleclassName="evenodd"
+                    dclassName="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                    clipRuleclassName="evenodd"
                   />
                 </svg>
                 <span>{errorMsg}</span>
@@ -140,84 +143,84 @@ export default function RegisterPage() {
             )}
 
             {/* Registration Form */}
-            <form onSubmit={handleRegister} ="space-y-4">
+            <form onSubmit={handleRegister} className="space-y-4">
               {/* Nama Penuh Input */}
-              <div ="space-y-1.5">
-                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   NAMA PENUH
                 </label>
-                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    className="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    fillclassName="none"
+                    strokeclassName="currentColor"
+                    viewBoxclassName="0 0 24 24"
                   >
                     <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.8"
-                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                      strokeLinecapclassName="round"
+                      strokeLinejoinclassName="round"
+                      strokeWidthclassName="1.8"
+                      dclassName="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                     />
                   </svg>
                   <input
-                    type="text"
+                    typeclassName="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Masukkan nama penuh anda"
-                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    placeholderclassName="Masukkan nama penuh anda"
+                    className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
               </div>
 
               {/* E-Mel Input */}
-              <div ="space-y-1.5">
-                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   E-MEL
                 </label>
-                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    className="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    fillclassName="none"
+                    strokeclassName="currentColor"
+                    viewBoxclassName="0 0 24 24"
                   >
                     <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.8"
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      strokeLinecapclassName="round"
+                      strokeLinejoinclassName="round"
+                      strokeWidthclassName="1.8"
+                      dclassName="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                     />
                   </svg>
                   <input
-                    type="email"
+                    typeclassName="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="contoh@email.com"
-                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    placeholderclassName="contoh@email.com"
+                    className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
               </div>
 
               {/* Kata Laluan Input */}
-              <div ="space-y-1.5">
-                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   KATA LALUAN
                 </label>
-                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    className="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    fillclassName="none"
+                    strokeclassName="currentColor"
+                    viewBoxclassName="0 0 24 24"
                   >
                     <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.8"
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      strokeLinecapclassName="round"
+                      strokeLinejoinclassName="round"
+                      strokeWidthclassName="1.8"
+                      dclassName="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                     />
                   </svg>
                   <input
@@ -225,13 +228,13 @@ export default function RegisterPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan kata laluan"
-                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    placeholderclassName="Masukkan kata laluan"
+                    className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                   <button
-                    type="button"
+                    typeclassName="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    ="text-gray-400 hover:text-cyan-400 transition-colors focus:outline-none ml-2 shrink-0"
+                    className="text-gray-400 hover:text-cyan-400 transition-colors focus:outline-none ml-2 shrink-0"
                     title={
                       showPassword
                         ? "Sembunyi kata laluan"
@@ -240,44 +243,44 @@ export default function RegisterPage() {
                   >
                     {showPassword ? (
                       <svg
-                        ="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                        className="w-5 h-5"
+                        fillclassName="none"
+                        strokeclassName="currentColor"
+                        viewBoxclassName="0 0 24 24"
                       >
                         <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.8"
-                          d="M13.875 18.825A10.05 10.05 0 0112 19c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"
+                          strokeLinecapclassName="round"
+                          strokeLinejoinclassName="round"
+                          strokeWidthclassName="1.8"
+                          dclassName="M13.875 18.825A10.05 10.05 0 0112 19c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"
                         />
                         <line
-                          x1="1"
-                          y1="1"
-                          x2="23"
-                          y2="23"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
+                          x1className="1"
+                          y1className="1"
+                          x2className="23"
+                          y2className="23"
+                          strokeclassName="currentColor"
+                          strokeWidthclassName="1.8"
                         />
                       </svg>
                     ) : (
                       <svg
-                        ="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                        className="w-5 h-5"
+                        fillclassName="none"
+                        strokeclassName="currentColor"
+                        viewBoxclassName="0 0 24 24"
                       >
                         <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.8"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                          strokeLinecapclassName="round"
+                          strokeLinejoinclassName="round"
+                          strokeWidthclassName="1.8"
+                          dclassName="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                         />
                         <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.8"
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                          strokeLinecapclassName="round"
+                          strokeLinejoinclassName="round"
+                          strokeWidthclassName="1.8"
+                          dclassName="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                         />
                       </svg>
                     )}
@@ -286,61 +289,65 @@ export default function RegisterPage() {
               </div>
 
               {/* Peranan (Role) Select Input */}
-              <div ="space-y-1.5">
-                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   PERANAN (ROLE)
                 </label>
-                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    className="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    fillclassName="none"
+                    strokeclassName="currentColor"
+                    viewBoxclassName="0 0 24 24"
                   >
                     <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.8"
-                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      strokeLinecapclassName="round"
+                      strokeLinejoinclassName="round"
+                      strokeWidthclassName="1.8"
+                      dclassName="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
                     />
                   </svg>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    ="bg-transparent w-full text-white text-sm focus:outline-none border-none p-0 focus:ring-0 cursor-pointer [&>option]:bg-[#080d1a] [&>option]:text-white"
+                    className="bg-transparent w-full text-white text-sm focus:outline-none border-none p-0 focus:ring-0 cursor-pointer [&>option]:bg-[#080d1a] [&>option]:text-white"
                   >
-                    <option value="Pelajar">Pelajar</option>
-                    <option value="Pensyarah">Pensyarah / Pendidik</option>
-                    <option value="Pengumpul Nota">Penyumbang Nota</option>
+                    <option valueclassName="Pelajar">Pelajar</option>
+                    <option valueclassName="Pensyarah">
+                      Pensyarah / Pendidik
+                    </option>
+                    <option valueclassName="Pengumpul Nota">
+                      Penyumbang Nota
+                    </option>
                   </select>
                 </div>
               </div>
 
               {/* Submit Button */}
               <button
-                type="submit"
+                typeclassName="submit"
                 disabled={loading}
-                ="w-full py-3.5 px-4 rounded-xl text-slate-950 font-bold text-base bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-95 hover:shadow-[0_0_25px_rgba(0,242,254,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-3 flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-4 rounded-xl text-slate-950 font-bold text-base bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-95 hover:shadow-[0_0_25px_rgba(0,242,254,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-3 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
                     <svg
-                      ="animate-spin h-5 w-5 text-slate-950"
-                      viewBox="0 0 24 24"
-                      fill="none"
+                      className="animate-spin h-5 w-5 text-slate-950"
+                      viewBoxclassName="0 0 24 24"
+                      fillclassName="none"
                     >
                       <circle
-                        ="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
+                        className="opacity-25"
+                        cxclassName="12"
+                        cyclassName="12"
+                        rclassName="10"
+                        strokeclassName="currentColor"
+                        strokeWidthclassName="4"
                       ></circle>
                       <path
-                        ="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        className="opacity-75"
+                        fillclassName="currentColor"
+                        dclassName="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
                     <span>Mendaftar...</span>
@@ -352,64 +359,64 @@ export default function RegisterPage() {
             </form>
 
             {/* Divider */}
-            <div ="relative flex items-center justify-center my-4">
-              <div ="border-t border-slate-800 w-full"></div>
-              <span ="bg-[#080d1a] px-3 text-xs text-gray-500 uppercase tracking-widest font-medium shrink-0">
+            <div className="relative flex items-center justify-center my-4">
+              <div className="border-t border-slate-800 w-full"></div>
+              <span className="bg-[#080d1a] px-3 text-xs text-gray-500 uppercase tracking-widest font-medium shrink-0">
                 atau daftar dengan
               </span>
-              <div ="border-t border-slate-800 w-full"></div>
+              <div className="border-t border-slate-800 w-full"></div>
             </div>
 
             {/* SSO Buttons */}
-            <div ="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <button
-                type="button"
+                typeclassName="button"
                 onClick={() => handleOAuthLogin("google")}
-                ="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
+                className="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
               >
-                <svg ="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 shrink-0" viewBoxclassName="0 0 24 24">
                   <path
-                    fill="#EA4335"
-                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.2 9 5 12 5z"
+                    fillclassName="#EA4335"
+                    dclassName="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.2 9 5 12 5z"
                   />
                   <path
-                    fill="#4285F4"
-                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
+                    fillclassName="#4285F4"
+                    dclassName="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
                   />
                   <path
-                    fill="#FBBC05"
-                    d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 10.8 0 12s.7 2.3 1.9 4.7l3.7-2.9z"
+                    fillclassName="#FBBC05"
+                    dclassName="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 10.8 0 12s.7 2.3 1.9 4.7l3.7-2.9z"
                   />
                   <path
-                    fill="#34A853"
-                    d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.2-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"
+                    fillclassName="#34A853"
+                    dclassName="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.2-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"
                   />
                 </svg>
                 <span>Google</span>
               </button>
 
               <button
-                type="button"
+                typeclassName="button"
                 onClick={() => handleOAuthLogin("azure")}
-                ="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
+                className="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
               >
-                <svg ="w-4 h-4 shrink-0" viewBox="0 0 23 23">
-                  <path fill="#f35325" d="M1 1h10v10H1z" />
-                  <path fill="#81bc06" d="M12 1h10v10H1z" />
-                  <path fill="#05a6f0" d="M1 12h10v10H1z" />
-                  <path fill="#ffba08" d="M12 12h10v10H12z" />
+                <svg className="w-4 h-4 shrink-0" viewBoxclassName="0 0 23 23">
+                  <path fillclassName="#f35325" dclassName="M1 1h10v10H1z" />
+                  <path fillclassName="#81bc06" dclassName="M12 1h10v10H1z" />
+                  <path fillclassName="#05a6f0" dclassName="M1 12h10v10H1z" />
+                  <path fillclassName="#ffba08" dclassName="M12 12h10v10H12z" />
                 </svg>
                 <span>Microsoft</span>
               </button>
             </div>
 
             {/* Login Link */}
-            <div ="text-center pt-2">
-              <p ="text-sm text-gray-400">
+            <div className="text-center pt-2">
+              <p className="text-sm text-gray-400">
                 Sudah ada akaun?{" "}
                 <a
-                  href="/login"
-                  Name="text-cyan-400 hover:text-cyan-300 font-semibold hover:underline ml-1 transition-colors"
+                  hrefclassName="/login"
+                  NameclassName="text-cyan-400 hover:text-cyan-300 font-semibold hover:underline ml-1 transition-colors"
                 >
                   Log Masuk
                 </a>
