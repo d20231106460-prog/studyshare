@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050914;
+  --foreground: #f3f4f6;
+}
+
+/* Tetapan asas latar belakang dan teks gelap StudyShare */
+body {
+  background-color: #050914 !important;
+  color: #f3f4f6;
+  font-family:
+    var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Memandu Autofill Pelayar (Chrome/Edge/Safari) supaya tidak menjadi putih */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  box-shadow: inset 0 0 20px 20px #050914 !important;
+}
