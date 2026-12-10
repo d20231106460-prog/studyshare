@@ -55,7 +55,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div class="min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden bg-[#050914] text-gray-100 font-sans">
+    <div Name="min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden bg-[#050914] text-gray-100 font-sans">
       {/* Mengatasi masalah latar belakang putih daripada browser autofill */}
       <style jsx global>{`
         input:-webkit-autofill,
@@ -70,65 +70,65 @@ export default function RegisterPage() {
       `}</style>
 
       {/* Ambient Glow Effects */}
-      <div class="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,242,254,0.12)_0%,rgba(5,9,20,0)_70%)] -top-[150px] -left-[150px] rounded-full pointer-events-none"></div>
-      <div class="absolute w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(79,172,254,0.1)_0%,rgba(5,9,20,0)_70%)] -bottom-[200px] -right-[150px] rounded-full pointer-events-none"></div>
+      <div ="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(0,242,254,0.12)_0%,rgba(5,9,20,0)_70%)] -top-[150px] -left-[150px] rounded-full pointer-events-none"></div>
+      <div ="absolute w-[550px] h-[550px] bg-[radial-gradient(circle,rgba(79,172,254,0.1)_0%,rgba(5,9,20,0)_70%)] -bottom-[200px] -right-[150px] rounded-full pointer-events-none"></div>
 
       {/* Main Container Card (Side-by-Side Glassmorphism Layout) */}
-      <div class="w-full max-w-5xl bg-[#0c1427]/85 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] relative z-10 my-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
+      <div ="w-full max-w-5xl bg-[#0c1427]/85 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] relative z-10 my-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
         {/* ================= LEFT PANEL: BRANDING & LOGO ================= */}
-        <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
+        <div ="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
           <div>
-            <span class="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
+            <span ="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
               PLATFORM PERKONGSIAN NOTA PEMBELAJARAN
             </span>
           </div>
 
-          <div class="my-8 flex flex-col items-center justify-center text-center">
+          <div ="my-8 flex flex-col items-center justify-center text-center">
             {/* Fail gambar logo.jpg daripada folder public */}
-            <div class="relative group cursor-pointer mb-3">
-              <div class="absolute -inset-2 bg-gradient-to-r from-cyan-400 to-blue-600 rounded-3xl blur-md opacity-20 group-hover:opacity-40 transition duration-500"></div>
-              <div class="relative p-2 flex items-center justify-center">
+            <div ="relative group cursor-pointer mb-3">
+              <div ="absolute -inset-2 bg-gradient-to-r from-cyan-400 to-blue-600 rounded-3xl blur-md opacity-20 group-hover:opacity-40 transition duration-500"></div>
+              <div ="relative p-2 flex items-center justify-center">
                 <img
                   src="/logo.jpg"
                   alt="StudyShare Logo"
-                  class="w-48 sm:w-56 h-auto object-contain drop-shadow-[0_0_20px_rgba(0,242,254,0.3)]"
+                  ="w-48 sm:w-56 h-auto object-contain drop-shadow-[0_0_20px_rgba(0,242,254,0.3)]"
                 />
               </div>
             </div>
 
-            <div class="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
-              <h3 class="text-gray-200 font-semibold text-base sm:text-lg">
+            <div ="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
+              <h3 ="text-gray-200 font-semibold text-base sm:text-lg">
                 Pusat Rujukan &amp; Perkongsian Ilmu Akademik Terlengkap
               </h3>
-              <p class="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
+              <p ="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
                 Sertai komuniti akademikal untuk berkongsi nota, kolaborasi
                 tugasan, dan meningkatkan gred bersama.
               </p>
             </div>
           </div>
 
-          <div class="text-xs text-gray-500 text-center lg:text-left">
+          <div ="text-xs text-gray-500 text-center lg:text-left">
             &copy; 2026 StudyShare Inc. Hak Cipta Terpelihara.
           </div>
         </div>
 
         {/* ================= RIGHT PANEL: REGISTER FORM ================= */}
-        <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40">
-          <div class="max-w-md w-full mx-auto space-y-5">
+        <div ="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40">
+          <div ="max-w-md w-full mx-auto space-y-5">
             {/* Form Header */}
             <div>
-              <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 ="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 Daftar Akaun
               </h2>
-              <p class="text-sm text-gray-400 mt-1">
+              <p ="text-sm text-gray-400 mt-1">
                 Cipta akaun StudyShare baharu untuk bermula.
               </p>
             </div>
 
             {/* Error Alert Box */}
             {errorMsg && (
-              <div class="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs sm:text-sm flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 20 20">
+              <div ="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs sm:text-sm flex items-center gap-2.5">
+                <svg ="w-4 h-4 shrink-0 fill-current" viewBox="0 0 20 20">
                   <path
                     fillRule="evenodd"
                     d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
@@ -140,15 +140,15 @@ export default function RegisterPage() {
             )}
 
             {/* Registration Form */}
-            <form onSubmit={handleRegister} class="space-y-4">
+            <form onSubmit={handleRegister} ="space-y-4">
               {/* Nama Penuh Input */}
-              <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div ="space-y-1.5">
+                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   NAMA PENUH
                 </label>
-                <div class="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    class="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -166,19 +166,19 @@ export default function RegisterPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Masukkan nama penuh anda"
-                    class="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
               </div>
 
               {/* E-Mel Input */}
-              <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div ="space-y-1.5">
+                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   E-MEL
                 </label>
-                <div class="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    class="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -196,19 +196,19 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="contoh@email.com"
-                    class="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
               </div>
 
               {/* Kata Laluan Input */}
-              <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div ="space-y-1.5">
+                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   KATA LALUAN
                 </label>
-                <div class="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    class="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -226,12 +226,12 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan kata laluan"
-                    class="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
+                    ="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    class="text-gray-400 hover:text-cyan-400 transition-colors focus:outline-none ml-2 shrink-0"
+                    ="text-gray-400 hover:text-cyan-400 transition-colors focus:outline-none ml-2 shrink-0"
                     title={
                       showPassword
                         ? "Sembunyi kata laluan"
@@ -240,7 +240,7 @@ export default function RegisterPage() {
                   >
                     {showPassword ? (
                       <svg
-                        class="w-5 h-5"
+                        ="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -262,7 +262,7 @@ export default function RegisterPage() {
                       </svg>
                     ) : (
                       <svg
-                        class="w-5 h-5"
+                        ="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -286,13 +286,13 @@ export default function RegisterPage() {
               </div>
 
               {/* Peranan (Role) Select Input */}
-              <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider">
+              <div ="space-y-1.5">
+                <label ="block text-xs font-bold text-gray-300 uppercase tracking-wider">
                   PERANAN (ROLE)
                 </label>
-                <div class="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
+                <div ="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
-                    class="w-5 h-5 text-gray-400 mr-3 shrink-0"
+                    ="w-5 h-5 text-gray-400 mr-3 shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -307,7 +307,7 @@ export default function RegisterPage() {
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    class="bg-transparent w-full text-white text-sm focus:outline-none border-none p-0 focus:ring-0 cursor-pointer [&>option]:bg-[#080d1a] [&>option]:text-white"
+                    ="bg-transparent w-full text-white text-sm focus:outline-none border-none p-0 focus:ring-0 cursor-pointer [&>option]:bg-[#080d1a] [&>option]:text-white"
                   >
                     <option value="Pelajar">Pelajar</option>
                     <option value="Pensyarah">Pensyarah / Pendidik</option>
@@ -320,17 +320,17 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                class="w-full py-3.5 px-4 rounded-xl text-slate-950 font-bold text-base bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-95 hover:shadow-[0_0_25px_rgba(0,242,254,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-3 flex items-center justify-center gap-2"
+                ="w-full py-3.5 px-4 rounded-xl text-slate-950 font-bold text-base bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-95 hover:shadow-[0_0_25px_rgba(0,242,254,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-lg mt-3 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
                     <svg
-                      class="animate-spin h-5 w-5 text-slate-950"
+                      ="animate-spin h-5 w-5 text-slate-950"
                       viewBox="0 0 24 24"
                       fill="none"
                     >
                       <circle
-                        class="opacity-25"
+                        ="opacity-25"
                         cx="12"
                         cy="12"
                         r="10"
@@ -338,7 +338,7 @@ export default function RegisterPage() {
                         strokeWidth="4"
                       ></circle>
                       <path
-                        class="opacity-75"
+                        ="opacity-75"
                         fill="currentColor"
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
@@ -352,22 +352,22 @@ export default function RegisterPage() {
             </form>
 
             {/* Divider */}
-            <div class="relative flex items-center justify-center my-4">
-              <div class="border-t border-slate-800 w-full"></div>
-              <span class="bg-[#080d1a] px-3 text-xs text-gray-500 uppercase tracking-widest font-medium shrink-0">
+            <div ="relative flex items-center justify-center my-4">
+              <div ="border-t border-slate-800 w-full"></div>
+              <span ="bg-[#080d1a] px-3 text-xs text-gray-500 uppercase tracking-widest font-medium shrink-0">
                 atau daftar dengan
               </span>
-              <div class="border-t border-slate-800 w-full"></div>
+              <div ="border-t border-slate-800 w-full"></div>
             </div>
 
             {/* SSO Buttons */}
-            <div class="grid grid-cols-2 gap-3">
+            <div ="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => handleOAuthLogin("google")}
-                class="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
+                ="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
               >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <svg ="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                   <path
                     fill="#EA4335"
                     d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.2 9 5 12 5z"
@@ -391,9 +391,9 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => handleOAuthLogin("azure")}
-                class="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
+                ="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl text-sm font-medium text-gray-200 bg-[#111c38]/70 border border-white/10 hover:bg-[#1a294f]/90 hover:border-white/25 hover:-translate-y-0.5 transition-all"
               >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 23 23">
+                <svg ="w-4 h-4 shrink-0" viewBox="0 0 23 23">
                   <path fill="#f35325" d="M1 1h10v10H1z" />
                   <path fill="#81bc06" d="M12 1h10v10H1z" />
                   <path fill="#05a6f0" d="M1 12h10v10H1z" />
@@ -404,12 +404,12 @@ export default function RegisterPage() {
             </div>
 
             {/* Login Link */}
-            <div class="text-center pt-2">
-              <p class="text-sm text-gray-400">
+            <div ="text-center pt-2">
+              <p ="text-sm text-gray-400">
                 Sudah ada akaun?{" "}
                 <a
                   href="/login"
-                  className="text-cyan-400 hover:text-cyan-300 font-semibold hover:underline ml-1 transition-colors"
+                  Name="text-cyan-400 hover:text-cyan-300 font-semibold hover:underline ml-1 transition-colors"
                 >
                   Log Masuk
                 </a>
