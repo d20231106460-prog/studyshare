@@ -1,20 +1,88 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { useSettings } from "@/app/SettingsContext";
 
 export default function LoginPage() {
+  const { language, setLanguage } = useSettings();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // State untuk dropdown bahasa
+  const [isLangOpen, setIsLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+
+  const languages = [
+    { code: "ms", label: "Bahasa Melayu", flag: "MY" },
+    { code: "en", label: "English", flag: "GB" },
+  ];
+
+  // Kamus Bahasa (Localization Dictionary)
+  const t = {
+    ms: {
+      badge: "PLATFORM PERKONGSIAN NOTA PEMBELAJARAN",
+      leftTitle: "Platform Rujukan & Perkongsian Bahan Pembelajaran",
+      leftDesc:
+        "Log masuk untuk mendapatkan pelbagai nota, bahan rujukan dan panduan pembelajaran terkini.",
+      copyright: "© 2026 StudyShare.com. Hak Cipta Terpelihara.",
+      title: "Log Masuk Akaun",
+      subtitle: "Sila masukkan e-mel dan kata laluan anda",
+      emailLabel: "E-Mel",
+      emailPlaceholder: "nama@contoh.com",
+      passwordLabel: "Kata Laluan",
+      forgotPassword: "Lupa Kata Laluan?",
+      showPassTitle: "Lihat kata laluan",
+      hidePassTitle: "Sembunyikan kata laluan",
+      loginBtn: "Log Masuk",
+      loggingIn: "Mengesahkan...",
+      noAccount: "Belum mempunyai akaun?",
+      registerLink: "Daftar Akaun Baharu",
+      langPreferred: "Pilihan Bahasa",
+    },
+    en: {
+      badge: "LEARNING NOTES SHARING PLATFORM",
+      leftTitle: "Reference & Learning Material Sharing Platform",
+      leftDesc:
+        "Log in to access various notes, reference materials, and the latest study guides.",
+      copyright: "© 2026 StudyShare.com. All Rights Reserved.",
+      title: "Account Sign In",
+      subtitle: "Please enter your email and password",
+      emailLabel: "Email",
+      emailPlaceholder: "name@example.com",
+      passwordLabel: "Password",
+      forgotPassword: "Forgot Password?",
+      showPassTitle: "Show password",
+      hidePassTitle: "Hide password",
+      loginBtn: "Sign In",
+      loggingIn: "Verifying...",
+      noAccount: "Don't have an account?",
+      registerLink: "Create New Account",
+      langPreferred: "Preferred Language",
+    },
+  }[language];
+
+  // Tutup dropdown bahasa jika klik di luar
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (langRef.current && !langRef.current.contains(event.target as Node)) {
+        setIsLangOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg("");
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
@@ -23,6 +91,16 @@ export default function LoginPage() {
       setErrorMsg(error.message);
       setLoading(false);
     } else {
+      // Simpan bahasa pilihan ke localStorage & Supabase supaya Dashboard auto ikut
+      if (typeof window !== "undefined") {
+        localStorage.setItem("language", language);
+      }
+      if (data.user) {
+        await supabase
+          .from("profiles")
+          .update({ language })
+          .eq("id", data.user.id);
+      }
       window.location.href = "/dashboard";
     }
   };
@@ -39,7 +117,7 @@ export default function LoginPage() {
         <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
           <div>
             <span className="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
-              PLATFORM PERKONGSIAN NOTA PEMBELAJARAN
+              {t.badge}
             </span>
           </div>
 
@@ -57,30 +135,113 @@ export default function LoginPage() {
 
             <div className="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
               <h3 className="text-gray-200 font-semibold text-base sm:text-lg">
-                Platform Rujukan &amp; Perkongsian Bahan Pembelajaran
+                {t.leftTitle}
               </h3>
               <p className="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
-                Log masuk untuk mendapatkan pelbagai nota, bahan rujukan dan
-                panduan pembelajaran terkini.
+                {t.leftDesc}
               </p>
             </div>
           </div>
 
           <div className="text-xs text-gray-500 text-center lg:text-left">
-            &copy; 2026 StudyShare.com. Hak Cipta Terpelihara.
+            {t.copyright}
           </div>
         </div>
 
         {/* ================= RIGHT PANEL: LOGIN FORM ================= */}
-        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40">
-          <div className="max-w-md w-full mx-auto space-y-6">
+        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center bg-[#080d1a]/40 relative">
+          {/* Butang Pilihan Bahasa (Penjuru Kanan Atas) */}
+          <div className="absolute top-6 right-6 z-30" ref={langRef}>
+            <button
+              type="button"
+              onClick={() => setIsLangOpen(!isLangOpen)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#050914] border border-slate-700/80 text-gray-200 hover:text-white hover:border-cyan-500/60 transition-all text-xs font-semibold cursor-pointer"
+            >
+              <svg
+                className="w-4 h-4 text-cyan-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                />
+              </svg>
+              <span className="uppercase">{language}</span>
+              <svg
+                className={`w-3.5 h-3.5 transition-transform ${
+                  isLangOpen ? "rotate-180" : ""
+                }`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </button>
+
+            {isLangOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-[#0c1427] border border-slate-800 rounded-2xl shadow-xl p-2 z-50">
+                <div className="text-[10px] font-bold text-gray-500 uppercase px-3 py-1.5 tracking-wider">
+                  {t.langPreferred}
+                </div>
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => {
+                      setLanguage(lang.code as "ms" | "en");
+                      setIsLangOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      language === lang.code
+                        ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
+                        : "text-gray-300 hover:bg-slate-800/80 hover:text-white"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold opacity-80">
+                        {lang.flag}
+                      </span>
+                      <span>{lang.label}</span>
+                    </span>
+                    {language === lang.code && (
+                      <svg
+                        className="w-4 h-4 text-cyan-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2.5"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="max-w-md w-full mx-auto space-y-6 mt-6 sm:mt-0">
             {/* Header */}
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Log Masuk Akaun
+                {t.title}
               </h2>
               <p className="text-sm text-gray-400 mt-2 leading-relaxed">
-                Sila masukkan e-mel dan kata laluan anda
+                {t.subtitle}
               </p>
             </div>
 
@@ -106,7 +267,7 @@ export default function LoginPage() {
               {/* E-Mel Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
-                  E-Mel
+                  {t.emailLabel}
                 </label>
                 <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
@@ -127,7 +288,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@contoh.com"
+                    placeholder={t.emailPlaceholder}
                     className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
@@ -137,13 +298,13 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
                   <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
-                    Kata Laluan
+                    {t.passwordLabel}
                   </label>
                   <a
                     href="/forgot-password"
                     className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold hover:underline"
                   >
-                    Lupa Kata Laluan?
+                    {t.forgotPassword}
                   </a>
                 </div>
                 <div className="flex items-center rounded-2xl px-4 py-3 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
@@ -161,13 +322,55 @@ export default function LoginPage() {
                     />
                   </svg>
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="ml-3 text-cyan-400 hover:text-cyan-300 transition-colors shrink-0 cursor-pointer"
+                    title={showPassword ? t.hidePassTitle : t.showPassTitle}
+                  >
+                    {showPassword ? (
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.8"
+                          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.8"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.8"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </svg>
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -198,10 +401,10 @@ export default function LoginPage() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    <span>Mengesahkan...</span>
+                    <span>{t.loggingIn}</span>
                   </>
                 ) : (
-                  <span>Log Masuk</span>
+                  <span>{t.loginBtn}</span>
                 )}
               </button>
             </form>
@@ -209,12 +412,12 @@ export default function LoginPage() {
             {/* Link ke pendaftaran */}
             <div className="text-center pt-3 border-t border-slate-800">
               <p className="text-xs text-gray-400">
-                Belum mempunyai akaun?{" "}
+                {t.noAccount}{" "}
                 <a
                   href="/register"
                   className="text-cyan-400 hover:text-cyan-300 font-bold hover:underline transition-colors"
                 >
-                  Daftar Akaun Baharu
+                  {t.registerLink}
                 </a>
               </p>
             </div>

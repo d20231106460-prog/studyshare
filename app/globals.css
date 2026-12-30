@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
+/* Benarkan kelas dark: berfungsi apabila ada class="dark" pada <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+.dark {
   --background: #050914;
   --foreground: #f3f4f6;
 }
 
-/* Tetapan asas latar belakang dan teks gelap StudyShare */
+/* Tetapan asas latar belakang dan teks mengikut tema (Light / Dark) */
 body {
-  background-color: #050914 !important;
-  color: #f3f4f6;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family:
     var(--font-geist-sans),
     system-ui,
@@ -17,15 +25,134 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-/* Memandu Autofill Pelayar (Chrome/Edge/Safari) supaya tidak menjadi putih */
+/* Memandu Autofill Pelayar untuk Light Mode */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   -webkit-background-clip: text !important;
-  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-fill-color: #0f172a !important;
   transition: background-color 5000s ease-in-out 0s !important;
+  box-shadow: inset 0 0 20px 20px #ffffff !important;
+}
+
+/* Memandu Autofill Pelayar untuk Dark Mode */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
   box-shadow: inset 0 0 20px 20px #050914 !important;
+}
+
+/* =========================================================
+   AUTO LIGHT MODE (Override untuk page yang hardcoded gelap)
+   ========================================================= */
+
+/* Latar belakang utama */
+html:not(.dark) main,
+html:not(.dark) .bg-\[\#050914\],
+html:not(.dark) .bg-\[\#040813\],
+html:not(.dark) [class*="bg-[#050914]"],
+html:not(.dark) [class*="bg-[#040813]"],
+html:not(.dark) [class*="bg-gray-900"],
+html:not(.dark) [class*="bg-gray-950"],
+html:not(.dark) [class*="bg-zinc-900"],
+html:not(.dark) [class*="bg-neutral-900"],
+html:not(.dark) [class*="bg-[#02"],
+html:not(.dark) [class*="bg-[#03"],
+html:not(.dark) [class*="bg-[#06"],
+html:not(.dark) [class*="bg-[#07"],
+html:not(.dark) [class*="bg-[#09"],
+html:not(.dark) [class*="bg-[#0a"],
+html:not(.dark) [class*="bg-[#0A"],
+html:not(.dark) [class*="bg-[#0b"],
+html:not(.dark) [class*="bg-[#0B"],
+html:not(.dark) [class*="bg-[#0e"],
+html:not(.dark) [class*="bg-[#0E"],
+html:not(.dark) [class*="bg-[#0f"],
+html:not(.dark) [class*="bg-[#0F"],
+html:not(.dark) [class*="bg-[#11"],
+html:not(.dark) [class*="bg-[#12"] {
+  background-color: #f8fafc !important;
+}
+
+/* Tangkap semua variasi kad gelap termasuk yang ada /50, /60, /80 dll. */
+html:not(.dark) [class*="bg-[#080d1a]"],
+html:not(.dark) [class*="bg-[#0c1427]"],
+html:not(.dark) [class*="bg-[#0d"],
+html:not(.dark) [class*="bg-[#0D"],
+html:not(.dark) [class*="bg-[#13"],
+html:not(.dark) [class*="bg-[#14"],
+html:not(.dark) [class*="bg-[#15"],
+html:not(.dark) [class*="bg-[#1e"],
+html:not(.dark) [class*="bg-[#1E"],
+html:not(.dark) [class*="bg-slate-900"],
+html:not(.dark) [class*="bg-slate-950"],
+html:not(.dark) [class*="bg-slate-800"],
+html:not(.dark) [class*="bg-gray-800"] {
+  background-color: #ffffff !important;
+}
+
+/* Tambahan khusus untuk Chat Box AI (Bubble, Butang Quick Prompt & Input) */
+html:not(.dark) [class*="bg-[#16"],
+html:not(.dark) [class*="bg-[#17"],
+html:not(.dark) [class*="bg-[#18"],
+html:not(.dark) [class*="bg-[#19"],
+html:not(.dark) [class*="bg-[#1a"],
+html:not(.dark) [class*="bg-[#1A"],
+html:not(.dark) [class*="bg-[#1b"],
+html:not(.dark) [class*="bg-[#1B"],
+html:not(.dark) [class*="bg-[#1c"],
+html:not(.dark) [class*="bg-[#1C"],
+html:not(.dark) [class*="bg-[#1d"],
+html:not(.dark) [class*="bg-[#1D"],
+html:not(.dark) [class*="bg-[#1f"],
+html:not(.dark) [class*="bg-[#1F"],
+html:not(.dark) [class*="bg-slate-700"],
+html:not(.dark) [class*="bg-gray-700"] {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+/* Sempadan (Border) */
+html:not(.dark) [class*="border-slate-800"],
+html:not(.dark) [class*="border-slate-700"],
+html:not(.dark) [class*="border-gray-800"],
+html:not(.dark) [class*="border-gray-700"] {
+  border-color: #e2e8f0 !important;
+}
+
+/* Teks */
+html:not(.dark) .text-white {
+  color: #0f172a !important;
+}
+
+html:not(.dark) .text-gray-100,
+html:not(.dark) .text-gray-200,
+html:not(.dark) .text-gray-300,
+html:not(.dark) .text-slate-200,
+html:not(.dark) .text-slate-300 {
+  color: #334155 !important;
+}
+
+html:not(.dark) .text-gray-400,
+html:not(.dark) .text-gray-500,
+html:not(.dark) .text-slate-400,
+html:not(.dark) .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Kekalkan teks putih untuk butang berwarna terang/gelap tertentu */
+html:not(.dark) .bg-cyan-600.text-white,
+html:not(.dark) .bg-cyan-500.text-white,
+html:not(.dark) .bg-blue-600.text-white,
+html:not(.dark) .bg-emerald-600.text-white,
+html:not(.dark) .bg-red-600.text-white {
+  color: #ffffff !important;
 }

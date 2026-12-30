@@ -61,7 +61,7 @@ export default function ProfilePage() {
       fullNameLabel: "Nama Penuh",
       fullNamePlaceholder: "Isi Nama Penuh Anda",
       usernameLabel: "Username",
-      usernamePlaceholder: "Contoh: suhaila00",
+      usernamePlaceholder: "Contoh: ",
       uniLabel: "Universiti / Institusi",
       uniPlaceholder: "Contoh: Universiti Pendidikan Sultan Idris",
       passwordLabel: "Katalaluan Baharu (Biarkan jika tidak tukar)",
@@ -96,7 +96,7 @@ export default function ProfilePage() {
       fullNameLabel: "Full Name",
       fullNamePlaceholder: "Enter your full name",
       usernameLabel: "Username",
-      usernamePlaceholder: "e.g. suhaila00",
+      usernamePlaceholder: "Enter your username",
       uniLabel: "University / Institution",
       uniPlaceholder: "e.g. Sultan Idris Education University",
       passwordLabel: "New Password (Leave blank to keep current)",
@@ -108,6 +108,18 @@ export default function ProfilePage() {
       alertUpdateFail: "Failed to update profile: ",
     },
   }[language];
+
+  // Fungsi format paparan lencana role mengikut bahasa
+  const formatRoleBadge = (role?: string) => {
+    const r = (role || "student").toLowerCase();
+    if (r === "pensyarah" || r === "lecturer") {
+      return language === "en" ? "LECTURER" : "PENSYARAH";
+    }
+    if (r === "pelajar" || r === "student") {
+      return language === "en" ? "STUDENT" : "PELAJAR";
+    }
+    return role?.toUpperCase() || (language === "en" ? "STUDENT" : "PELAJAR");
+  };
 
   useEffect(() => {
     fetchUserData();
@@ -145,7 +157,17 @@ export default function ProfilePage() {
         t.newUser;
       const currentUniversity = profileData?.university || t.updateUniFallback;
       const currentAvatar = profileData?.avatar_url || "";
-      const currentRole = profileData?.role || "student";
+
+      // Utamakan role dari profiles, jika tiada guna user_metadata dari pendaftaran
+      const rawRole = (
+        profileData?.role ||
+        user.user_metadata?.role ||
+        "student"
+      ).toLowerCase();
+      const currentRole =
+        rawRole === "pensyarah" || rawRole === "lecturer"
+          ? "lecturer"
+          : "student";
 
       setProfile({
         name: currentName,
@@ -234,6 +256,17 @@ export default function ProfilePage() {
       } = await supabase.auth.getUser();
       if (!user) return;
 
+      // Normalisasikan role kepada 'lecturer' atau 'student' supaya mematuhi check constraint Supabase
+      const rawRole = (
+        profile?.role ||
+        user.user_metadata?.role ||
+        "student"
+      ).toLowerCase();
+      const roleToSave =
+        rawRole === "pensyarah" || rawRole === "lecturer"
+          ? "lecturer"
+          : "student";
+
       // 1. Simpan/Kemaskini data profil baharu ke jadual 'profiles'
       const { error: profileError } = await supabase.from("profiles").upsert({
         id: user.id,
@@ -241,7 +274,7 @@ export default function ProfilePage() {
         username: editUsername,
         university: editUniversity,
         avatar_url: editAvatarUrl,
-        role: profile?.role || "student",
+        role: roleToSave,
       });
 
       if (profileError) throw profileError;
@@ -261,7 +294,7 @@ export default function ProfilePage() {
         email: user.email || "",
         university: editUniversity,
         avatar_url: editAvatarUrl,
-        role: profile?.role || "student",
+        role: roleToSave,
       });
 
       setIsEditModalOpen(false);
@@ -310,10 +343,7 @@ export default function ProfilePage() {
                 </h1>
                 {profile?.role && (
                   <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-cyan-950 text-cyan-400 border border-cyan-800/50 uppercase tracking-wider">
-                    {language === "en" &&
-                    profile.role.toLowerCase() === "student"
-                      ? "STUDENT"
-                      : profile.role.toUpperCase()}
+                    {formatRoleBadge(profile.role)}
                   </span>
                 )}
               </div>

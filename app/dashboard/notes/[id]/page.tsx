@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, sendNotification } from "@/lib/supabase";
 import { useSettings } from "@/app/SettingsContext";
 
 interface NoteDetail {
@@ -20,6 +20,7 @@ interface NoteDetail {
   faculty_id?: string;
   user_id?: string;
   views?: number;
+  downloads?: number;
   likes_count?: number;
   profiles?: { full_name?: string; username?: string } | null;
 }
@@ -52,6 +53,7 @@ export default function NoteDetailPage() {
   // Status Interaksi (Like, Bookmark, Download, Fullscreen, Description)
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
+  const [downloadsCount, setDownloadsCount] = useState(0);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [relatedBookmarks, setRelatedBookmarks] = useState<
     Record<string, boolean>
@@ -86,6 +88,7 @@ export default function NoteDetailPage() {
       back: "Kembali ke Cari Nota",
       download: "Muat Turun",
       downloading: "Memuat turun...",
+      downloads: "muat turun",
       like: "Suka",
       likes: "suka",
       share: "Kongsi",
@@ -139,6 +142,7 @@ export default function NoteDetailPage() {
       back: "Back to Search Notes",
       download: "Download",
       downloading: "Downloading...",
+      downloads: "downloads",
       like: "Like",
       likes: "likes",
       share: "Share",
@@ -291,6 +295,7 @@ export default function NoteDetailPage() {
         const typedNote = data as NoteDetail;
         setNote(typedNote);
         setLikesCount(typedNote.likes_count || 0);
+        setDownloadsCount(typedNote.downloads || 0);
         setAiDescMs(typedNote.description_ms || "");
         setAiDescEn(typedNote.description_en || "");
         fetchRelatedNotes(typedNote.field || "", typedNote.id);
@@ -398,11 +403,45 @@ export default function NoteDetailPage() {
     }
   };
 
-  // Fungsi Butang Download
+  // Fungsi Butang Download + Tambah Kiraan +1 ke Supabase + Notifikasi
   const handleDownload = async () => {
     if (!note?.file_url) return;
     setIsDownloading(true);
     try {
+      // 1. Tambah +1 downloads di Supabase melalui RPC
+      const { error: rpcError } = await supabase.rpc(
+        "increment_note_downloads",
+        {
+          note_id_input: note.id,
+        },
+      );
+
+      if (rpcError) {
+        console.error("Gagal kemaskini downloads:", rpcError);
+      } else {
+        setDownloadsCount((prev) => prev + 1);
+      }
+
+      // 2. Hantar notifikasi muat turun kepada pemilik nota
+      if (note.user_id) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        const actorName =
+          user?.user_metadata?.full_name ||
+          user?.email?.split("@")[0] ||
+          "Seseorang";
+
+        await sendNotification({
+          recipientId: note.user_id,
+          type: "download",
+          title: "Nota Dimuat Turun",
+          message: `${actorName} telah memuat turun nota "${note.title}".`,
+          link: `/dashboard/notes/${note.id}`,
+        });
+      }
+
+      // 3. Muat turun fail nota
       const response = await fetch(note.file_url);
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);
@@ -423,7 +462,7 @@ export default function NoteDetailPage() {
     }
   };
 
-  // Fungsi Butang Like (Hati)
+  // Fungsi Butang Like (Hati) + Notifikasi
   const toggleLike = async () => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData?.user) {
@@ -459,6 +498,22 @@ export default function NoteDetailPage() {
         .from("notes")
         .update({ likes_count: nextCount })
         .eq("id", id);
+
+      // Hantar notifikasi like kepada pemilik nota
+      if (note?.user_id) {
+        const actorName =
+          userData.user.user_metadata?.full_name ||
+          userData.user.email?.split("@")[0] ||
+          "Seseorang";
+
+        await sendNotification({
+          recipientId: note.user_id,
+          type: "like",
+          title: "Nota Disukai",
+          message: `${actorName} menyukai nota "${note.title}".`,
+          link: `/dashboard/notes/${note.id}`,
+        });
+      }
     }
   };
 
@@ -544,6 +599,7 @@ export default function NoteDetailPage() {
     if (rating === 0) setRating(5);
   };
 
+  // Fungsi Hantar Komen + Notifikasi
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commentText.trim() || rating === 0) return;
@@ -584,6 +640,17 @@ export default function NoteDetailPage() {
           },
           ...comments,
         ]);
+      }
+
+      // Hantar notifikasi komen kepada pemilik nota
+      if (note?.user_id) {
+        await sendNotification({
+          recipientId: note.user_id,
+          type: "comment",
+          title: "Komen Baharu",
+          message: `${userName} meninggalkan komen pada nota "${note.title}".`,
+          link: `/dashboard/notes/${note.id}`,
+        });
       }
     } catch (err) {
       setComments([
@@ -818,6 +885,10 @@ export default function NoteDetailPage() {
                 </span>
                 <span>•</span>
                 <span>
+                  {downloadsCount} {t.downloads}
+                </span>
+                <span>•</span>
+                <span>
                   {note.views || 0} {t.views}
                 </span>
               </div>
@@ -970,36 +1041,13 @@ export default function NoteDetailPage() {
                       )}
                     </button>
 
-                    <a
-                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-3 p-2.5 hover:bg-slate-800 rounded-xl font-medium text-xs text-gray-200 transition-colors"
-                    >
-                      Facebook
-                    </a>
-
-                    <a
-                      href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-3 p-2.5 hover:bg-slate-800 rounded-xl font-medium text-xs text-gray-200 transition-colors"
-                    >
-                      LinkedIn
-                    </a>
-
                     <div className="my-1 border-t border-slate-800" />
 
                     <button
                       onClick={handleCopyLink}
-                      className="w-full flex items-center justify-between p-2.5 hover:bg-slate-800 rounded-xl font-medium text-xs text-gray-200 text-left transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between p-2.5 hover:bg-slate-800 rounded-xl font-semibold text-xs text-cyan-400 cursor-pointer"
                     >
-                      <span>{t.copyLink}</span>
-                      {copied && (
-                        <span className="text-emerald-400 font-bold">
-                          {t.linkCopied}
-                        </span>
-                      )}
+                      <span>{copied ? t.linkCopied : t.copyLink}</span>
                     </button>
                   </div>
                 )}
@@ -1009,7 +1057,7 @@ export default function NoteDetailPage() {
               <button
                 onClick={() => toggleBookmark(id, false)}
                 title={t.bookmark}
-                className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+                className={`w-10 h-10 rounded-xl flex items-center justify-center border transition-all cursor-pointer ${
                   isBookmarked
                     ? "bg-cyan-500/20 border-cyan-400 text-cyan-400"
                     : "bg-[#1e293b]/90 hover:bg-slate-700 border-slate-700/80 text-gray-300 hover:text-white"
@@ -1032,14 +1080,14 @@ export default function NoteDetailPage() {
             </div>
 
             {/* Kumpulan Kanan: Print & Fullscreen */}
-            <div className="flex items-center gap-1.5 text-gray-400">
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => window.open(note.file_url, "_blank")}
+                onClick={() => window.print()}
                 title={t.print}
-                className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#1e293b]/90 hover:bg-slate-700 border border-slate-700/80 text-gray-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <svg
-                  className="w-4 h-4"
+                  className="w-3.5 h-3.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1051,15 +1099,16 @@ export default function NoteDetailPage() {
                     d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
                   />
                 </svg>
+                <span className="hidden sm:inline">{t.print}</span>
               </button>
 
               <button
                 onClick={handleFullscreen}
                 title={t.fullscreen}
-                className="p-2 rounded-lg hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#1e293b]/90 hover:bg-slate-700 border border-slate-700/80 text-gray-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <svg
-                  className="w-4 h-4"
+                  className="w-3.5 h-3.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1071,98 +1120,79 @@ export default function NoteDetailPage() {
                     d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
                   />
                 </svg>
+                <span className="hidden sm:inline">{t.fullscreen}</span>
               </button>
             </div>
           </div>
 
-          {/* 3. Viewer Dokumen Utama */}
+          {/* 3. Document Viewer */}
           <div
             ref={viewerContainerRef}
-            className="w-full h-[640px] bg-[#0c1427] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl relative"
+            className="w-full h-[650px] bg-white rounded-2xl overflow-hidden border border-slate-800 shadow-2xl"
           >
             {renderDocumentViewer(note.file_url, note.title)}
           </div>
 
-          {/* 4. Seksyen Komen & Penilaian Bintang (UX Dipertingkatkan) */}
-          <div className="bg-[#0c1427]/80 border border-slate-800 rounded-2xl p-6 space-y-6">
-            {/* Header & Ringkasan Rating */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-5 border-b border-slate-800/80">
+          {/* 4. Seksyen Penilaian & Komen */}
+          <div className="bg-[#0c1427] border border-slate-800/80 rounded-2xl p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
-                <h3 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-extrabold text-white">
                   {t.commentsHeader}
-                </h3>
-                <div className="flex items-center gap-3 mt-2">
-                  <span className="text-3xl font-extrabold text-white">
-                    {averageRating}
-                  </span>
-                  <div>
-                    <div className="flex items-center gap-0.5 text-yellow-400">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <svg
-                          key={star}
-                          className={`w-4 h-4 ${
-                            Math.round(Number(averageRating)) >= star
-                              ? "fill-yellow-400 text-yellow-400"
-                              : "text-gray-600"
-                          }`}
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-                          />
-                        </svg>
-                      ))}
-                    </div>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      {comments.length} {t.reviewsCount}
-                    </p>
+                </h2>
+                <p className="text-xs text-gray-400">
+                  {comments.length} {t.reviewsCount}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-3xl font-black text-amber-400">
+                  {averageRating}
+                </span>
+                <div className="space-y-0.5">
+                  <div className="flex text-amber-400 text-sm">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <span key={star}>
+                        {star <= Math.round(Number(averageRating)) ? "★" : "☆"}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* Bar Pecahan Bintang (5★ - 1★) */}
-              <div className="flex-1 max-w-xs space-y-1.5">
+            {/* Taburan Bintang */}
+            {comments.length > 0 && (
+              <div className="space-y-1.5 max-w-sm">
                 {ratingDistribution.map((row) => (
                   <div
                     key={row.star}
-                    className="flex items-center gap-2 text-xs text-gray-400"
+                    className="flex items-center gap-2 text-xs"
                   >
-                    <span className="w-6 font-semibold text-gray-300">
+                    <span className="w-6 text-gray-400 font-semibold">
                       {row.star}★
                     </span>
                     <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-yellow-400 rounded-full transition-all duration-300"
+                        className="h-full bg-amber-400 rounded-full"
                         style={{ width: `${row.percentage}%` }}
                       />
                     </div>
-                    <span className="w-8 text-right text-[11px]">
+                    <span className="w-8 text-right text-gray-500">
                       {row.count}
                     </span>
                   </div>
                 ))}
               </div>
-            </div>
+            )}
 
-            {/* Borang Tulis Ulasan */}
+            {/* Borang Tulis Komen */}
             <form onSubmit={handleAddComment} className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-semibold text-gray-400">
-                    {t.yourRating}
-                  </label>
-                  {activeStarValue > 0 && (
-                    <span className="text-xs font-semibold text-yellow-400">
-                      {t.ratingLabels[activeStarValue]}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-gray-300">
+                  {t.yourRating}
+                </span>
+                <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -1170,32 +1200,26 @@ export default function NoteDetailPage() {
                       onClick={() => setRating(star)}
                       onMouseEnter={() => setHoverRating(star)}
                       onMouseLeave={() => setHoverRating(0)}
-                      className="p-1 focus:outline-none transition-transform hover:scale-110 cursor-pointer"
+                      className={`text-2xl transition-transform hover:scale-110 cursor-pointer ${
+                        star <= activeStarValue
+                          ? "text-amber-400"
+                          : "text-slate-600"
+                      }`}
                     >
-                      <svg
-                        className={`w-7 h-7 transition-colors ${
-                          activeStarValue >= star
-                            ? "text-yellow-400 fill-yellow-400"
-                            : "text-gray-600 hover:text-gray-400"
-                        }`}
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-                        />
-                      </svg>
+                      ★
                     </button>
                   ))}
                 </div>
+                {activeStarValue > 0 && (
+                  <span className="text-xs text-amber-400 font-medium">
+                    {t.ratingLabels[activeStarValue]}
+                  </span>
+                )}
               </div>
 
-              {/* Tag Pantas (Quick Review Chips) */}
+              {/* Tag Pantas */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-medium text-gray-500">
+                <span className="text-[11px] text-gray-400">
                   {t.quickTagsLabel}
                 </span>
                 {t.quickTags.map((tag) => (
@@ -1203,14 +1227,13 @@ export default function NoteDetailPage() {
                     key={tag}
                     type="button"
                     onClick={() => handleAppendQuickTag(tag)}
-                    className="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-cyan-500/20 text-gray-300 hover:text-cyan-300 border border-slate-700 hover:border-cyan-500/40 transition-colors cursor-pointer"
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 transition-colors cursor-pointer"
                   >
                     + {tag}
                   </button>
                 ))}
               </div>
 
-              {/* Kotak Teks Ulasan + Pengiraan Aksara */}
               <div className="relative">
                 <textarea
                   value={commentText}
@@ -1219,52 +1242,48 @@ export default function NoteDetailPage() {
                   }
                   placeholder={t.writeComment}
                   rows={3}
-                  className="w-full bg-[#080d1a] border border-slate-800 rounded-xl p-3.5 pb-7 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-colors"
+                  className="w-full bg-[#080d1a] border border-slate-700 rounded-xl p-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 resize-none"
                 />
-                <span className="absolute bottom-2.5 right-3.5 text-[11px] text-gray-500">
-                  {commentText.length} / {MAX_COMMENT_LENGTH}
+                <span className="absolute bottom-2.5 right-3 text-[10px] text-gray-500">
+                  {commentText.length}/{MAX_COMMENT_LENGTH}
                 </span>
               </div>
 
-              {/* Butang Hantar & Petunjuk Interaktif */}
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] text-gray-500">
+                  {t.submitHint}
+                </span>
                 <button
                   type="submit"
                   disabled={
                     submittingComment || rating === 0 || !commentText.trim()
                   }
-                  className="px-5 py-2.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:opacity-40 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
                 >
                   {submittingComment ? t.submitting : t.submitComment}
                 </button>
-
-                {(rating === 0 || !commentText.trim()) && (
-                  <span className="text-xs text-gray-500">{t.submitHint}</span>
-                )}
               </div>
             </form>
 
-            {/* Penapis & Senarai Komen */}
-            <div className="border-t border-slate-800/80 pt-5 space-y-4">
+            {/* Senarai Komen */}
+            <div className="space-y-3 pt-4 border-t border-slate-800">
               {comments.length > 0 && (
                 <div className="flex items-center justify-end gap-2">
                   <button
-                    type="button"
                     onClick={() => setCommentSort("newest")}
-                    className={`text-xs px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
+                    className={`text-[11px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
                       commentSort === "newest"
-                        ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
+                        ? "bg-cyan-500/20 text-cyan-400"
                         : "text-gray-400 hover:text-white"
                     }`}
                   >
                     {t.sortNewest}
                   </button>
                   <button
-                    type="button"
                     onClick={() => setCommentSort("highest")}
-                    className={`text-xs px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
+                    className={`text-[11px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
                       commentSort === "highest"
-                        ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
+                        ? "bg-cyan-500/20 text-cyan-400"
                         : "text-gray-400 hover:text-white"
                     }`}
                   >
@@ -1274,118 +1293,94 @@ export default function NoteDetailPage() {
               )}
 
               {sortedComments.length === 0 ? (
-                <p className="text-xs text-gray-500 italic">{t.noComments}</p>
+                <p className="text-xs text-gray-500 text-center py-6">
+                  {t.noComments}
+                </p>
               ) : (
-                sortedComments.map((c) => {
-                  const initial = (c.user_name || "P").charAt(0).toUpperCase();
-                  const isOwnComment =
-                    currentUserId && c.user_id === currentUserId;
-
-                  return (
-                    <div
-                      key={c.id}
-                      className="bg-[#080d1a]/60 p-4 rounded-xl border border-slate-800/70 flex gap-3.5"
-                    >
-                      {/* Avatar Inisial */}
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500/30 to-emerald-500/30 border border-cyan-500/30 flex items-center justify-center text-xs font-extrabold text-cyan-300 flex-shrink-0">
-                        {initial}
+                sortedComments.map((c) => (
+                  <div
+                    key={c.id}
+                    className="bg-[#080d1a] border border-slate-800/80 rounded-xl p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white">
+                          {c.user_name}
+                        </span>
+                        <span className="text-amber-400 text-xs">
+                          {"★".repeat(c.rating)}
+                          {"☆".repeat(5 - c.rating)}
+                        </span>
                       </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-white">
-                              {c.user_name}
-                            </span>
-                            <span className="text-[11px] text-gray-500">
-                              • {formatRelativeTime(c.created_at)}
-                            </span>
-                          </div>
-
-                          {isOwnComment && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteComment(c.id)}
-                              className="text-[11px] text-rose-400 hover:text-rose-300 font-medium cursor-pointer"
-                            >
-                              {t.deleteComment}
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="flex text-yellow-400 my-1.5">
-                          {[...Array(c.rating)].map((_, i) => (
-                            <svg
-                              key={i}
-                              className="w-3.5 h-3.5 fill-yellow-400"
-                              viewBox="0 0 24 24"
-                            >
-                              <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.784 1.399 8.165L12 18.896l-7.333 3.858 1.399-8.165-5.934-5.784 8.2-1.192z" />
-                            </svg>
-                          ))}
-                        </div>
-
-                        <p className="text-xs sm:text-sm text-gray-300 leading-relaxed break-words">
-                          {c.comment}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] text-gray-500">
+                          {formatRelativeTime(c.created_at)}
+                        </span>
+                        {currentUserId && c.user_id === currentUserId && (
+                          <button
+                            onClick={() => handleDeleteComment(c.id)}
+                            className="text-[10px] text-rose-400 hover:underline cursor-pointer"
+                          >
+                            {t.deleteComment}
+                          </button>
+                        )}
                       </div>
                     </div>
-                  );
-                })
+                    <p className="text-xs text-gray-300 leading-relaxed">
+                      {c.comment}
+                    </p>
+                  </div>
+                ))
               )}
             </div>
           </div>
         </div>
 
-        {/* Sidebar Kanan: "You might also like" */}
-        <div className="w-full lg:w-80 bg-[#0c1427]/60 border-t lg:border-t-0 lg:border-l border-slate-800 p-4 sm:p-5 overflow-y-auto">
-          <h3 className="text-sm font-bold text-white mb-4">
+        {/* Kolum Kanan: Nota Berkaitan */}
+        <aside className="w-full lg:w-80 bg-[#0c1427]/60 border-t lg:border-t-0 lg:border-l border-slate-800/80 p-5 space-y-4 overflow-y-auto">
+          <h2 className="text-sm font-extrabold text-white tracking-tight">
             {t.relatedNotes}
-          </h3>
-          <div className="space-y-5">
+          </h2>
+          <div className="space-y-3">
             {relatedNotes.map((rel) => {
               const ext =
-                rel.file_url.split(".").pop()?.split("?")[0]?.toUpperCase() ||
-                "DOC";
+                rel.file_url?.split(".").pop()?.split("?")[0].toUpperCase() ||
+                "PDF";
               const isRelSaved = !!relatedBookmarks[rel.id];
 
               return (
                 <div
                   key={rel.id}
                   onClick={() => router.push(`/dashboard/notes/${rel.id}`)}
-                  className="flex gap-3.5 items-start p-2 hover:bg-[#080d1a]/90 border border-transparent hover:border-slate-800 rounded-xl cursor-pointer transition-all group"
+                  className="flex gap-3 p-2.5 rounded-xl bg-[#080d1a] border border-slate-800 hover:border-cyan-500/40 transition-colors cursor-pointer group"
                 >
-                  {/* Thumbnail Pratonton Dokumen */}
-                  <div className="relative flex-shrink-0 pb-1.5">
-                    <div className="w-20 h-26 bg-white border border-slate-700/80 rounded-md overflow-hidden relative shadow-md z-10">
-                      {renderRelatedThumbnail(rel, ext)}
-                      <span className="absolute top-1 left-1 bg-slate-900/95 text-[8px] font-extrabold text-white px-1.5 py-0.5 rounded shadow">
+                  <div className="w-16 h-20 rounded-lg overflow-hidden shrink-0 border border-slate-700/60 bg-slate-900">
+                    {renderRelatedThumbnail(rel, ext)}
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-white line-clamp-2 group-hover:text-cyan-400 transition-colors">
+                        {rel.title}
+                      </p>
+                      <span className="text-[10px] text-gray-500 mt-0.5 block">
                         {ext}
                       </span>
                     </div>
-                    <div className="absolute bottom-0.5 left-1 right-1 h-2 bg-slate-300/80 rounded-b-sm z-0" />
-                    <div className="absolute bottom-0 left-2 right-2 h-2 bg-slate-400/60 rounded-b-sm -z-10" />
-                  </div>
-
-                  {/* Info Nota Berkaitan */}
-                  <div className="flex-1 min-w-0 pt-0.5">
-                    <div className="flex items-center justify-between gap-1">
-                      <p className="text-xs text-gray-400 font-medium">
-                        {rel.views || 0} {t.views}
-                      </p>
+                    <div className="flex items-center justify-end">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleBookmark(rel.id, true);
                         }}
-                        className={`p-1 rounded hover:bg-slate-800 transition-colors cursor-pointer ${
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${
                           isRelSaved
                             ? "text-cyan-400"
-                            : "text-gray-400 hover:text-white"
+                            : "text-gray-500 hover:text-white"
                         }`}
+                        title={t.bookmark}
                       >
                         <svg
-                          className="w-4 h-4"
+                          className="w-3.5 h-3.5"
                           fill={isRelSaved ? "currentColor" : "none"}
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -1399,16 +1394,12 @@ export default function NoteDetailPage() {
                         </svg>
                       </button>
                     </div>
-
-                    <h4 className="text-sm font-bold text-white line-clamp-3 group-hover:text-cyan-400 transition-colors mt-1 leading-snug">
-                      {rel.title}
-                    </h4>
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

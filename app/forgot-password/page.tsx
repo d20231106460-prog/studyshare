@@ -2,12 +2,54 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useSettings } from "@/app/SettingsContext";
+import Link from "next/link";
 
 export default function ForgotPasswordPage() {
+  const { language } = useSettings();
+
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  // Kamus Bahasa (Localization Dictionary)
+  const t = {
+    ms: {
+      badge: "PLATFORM PERKONGSIAN NOTA PEMBELAJARAN",
+      leftTitle: "Pusat Rujukan & Perkongsian Ilmu Akademik Terlengkap",
+      leftDesc:
+        "Keselamatan akaun anda keutamaan kami. Pulihkan kata laluan anda dengan mudah dalam beberapa langkah sahaja.",
+      copyright: "© 2026 StudyShare Inc. Hak Cipta Terpelihara.",
+      title: "Lupa Kata Laluan?",
+      subtitle:
+        "Masukkan e-mel yang berdaftar dengan akaun StudyShare anda. Kami akan menghantar pautan untuk menetapkan semula kata laluan anda.",
+      successMessage:
+        "Pautan penetapan semula kata laluan telah dihantar ke e-mel anda. Sila semak peti masuk (inbox) atau folder spam anda.",
+      emailLabel: "E-MEL BERDAFTAR",
+      emailPlaceholder: "Masukkan e-mel anda",
+      submitBtn: "Hantar Pautan Penetapan Semula",
+      submitting: "Menghantar Pautan...",
+      backToLogin: "Kembali ke Log Masuk",
+    },
+    en: {
+      badge: "LEARNING NOTES SHARING PLATFORM",
+      leftTitle: "Your All-in-One Academic Reference & Notes Hub",
+      leftDesc:
+        "Your account security is our priority. Recover your password easily in just a few steps.",
+      copyright: "© 2026 StudyShare Inc. All Rights Reserved.",
+      title: "Forgot Password?",
+      subtitle:
+        "Enter the email registered with your StudyShare account. We will send you a link to reset your password.",
+      successMessage:
+        "A password reset link has been sent to your email. Please check your inbox or spam folder.",
+      emailLabel: "REGISTERED EMAIL",
+      emailPlaceholder: "Enter your email",
+      submitBtn: "Send Reset Link",
+      submitting: "Sending Link...",
+      backToLogin: "Back to Sign In",
+    },
+  }[language];
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,9 +65,7 @@ export default function ForgotPasswordPage() {
     if (error) {
       setErrorMsg(error.message);
     } else {
-      setSuccessMsg(
-        "Pautan penetapan semula kata laluan telah dihantar ke e-mel anda. Sila semak peti masuk (inbox) atau folder spam anda.",
-      );
+      setSuccessMsg(t.successMessage);
       setEmail("");
     }
     setLoading(false);
@@ -43,7 +83,7 @@ export default function ForgotPasswordPage() {
         <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-gradient-to-b from-[#080d1a]/90 via-[#050914]/95 to-[#050914] relative">
           <div>
             <span className="inline-block px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 uppercase">
-              PLATFORM PERKONGSIAN NOTA PEMBELAJARAN
+              {t.badge}
             </span>
           </div>
 
@@ -61,17 +101,16 @@ export default function ForgotPasswordPage() {
 
             <div className="mt-6 pt-6 border-t border-slate-800/80 max-w-sm text-center">
               <h3 className="text-gray-200 font-semibold text-base sm:text-lg">
-                Pusat Rujukan &amp; Perkongsian Ilmu Akademik Terlengkap
+                {t.leftTitle}
               </h3>
               <p className="text-xs sm:text-sm text-gray-400 mt-2 leading-relaxed">
-                Keselamatan akaun anda keutamaan kami. Pulihkan kata laluan anda
-                dengan mudah dalam beberapa langkah sahaja.
+                {t.leftDesc}
               </p>
             </div>
           </div>
 
           <div className="text-xs text-gray-500 text-center lg:text-left">
-            &copy; 2026 StudyShare Inc. Hak Cipta Terpelihara.
+            {t.copyright}
           </div>
         </div>
 
@@ -81,11 +120,10 @@ export default function ForgotPasswordPage() {
             {/* Header */}
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Lupa Kata Laluan?
+                {t.title}
               </h2>
               <p className="text-sm text-gray-400 mt-2 leading-relaxed">
-                Masukkan e-mel yang berdaftar dengan akaun StudyShare anda. Kami
-                akan menghantar pautan untuk menetapkan semula kata laluan anda.
+                {t.subtitle}
               </p>
             </div>
 
@@ -128,7 +166,7 @@ export default function ForgotPasswordPage() {
               {/* E-Mel Input */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-gray-300 uppercase tracking-wider">
-                  E-MEL BERDAFTAR
+                  {t.emailLabel}
                 </label>
                 <div className="flex items-center rounded-2xl px-4 py-3.5 bg-[#050914] border border-slate-700/60 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400/50 transition-all">
                   <svg
@@ -149,7 +187,7 @@ export default function ForgotPasswordPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Masukkan e-mel anda"
+                    placeholder={t.emailPlaceholder}
                     className="bg-transparent w-full text-white text-sm placeholder-gray-500 focus:outline-none border-none p-0 focus:ring-0"
                   />
                 </div>
@@ -182,17 +220,17 @@ export default function ForgotPasswordPage() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       ></path>
                     </svg>
-                    <span>Menghantar Pautan...</span>
+                    <span>{t.submitting}</span>
                   </>
                 ) : (
-                  <span>Hantar Pautan Penetapan Semula</span>
+                  <span>{t.submitBtn}</span>
                 )}
               </button>
             </form>
 
             {/* Back to Login Link */}
             <div className="text-center pt-3 border-t border-slate-800">
-              <a
+              <Link
                 href="/login"
                 className="text-sm text-cyan-400 hover:text-cyan-300 font-semibold hover:underline transition-colors inline-flex items-center gap-1.5"
               >
@@ -209,8 +247,8 @@ export default function ForgotPasswordPage() {
                     d="M10 19l-7-7m0 0l7-7m-7 7h18"
                   />
                 </svg>
-                Kembali ke Log Masuk
-              </a>
+                {t.backToLogin}
+              </Link>
             </div>
           </div>
         </div>

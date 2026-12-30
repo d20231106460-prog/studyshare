@@ -28,6 +28,7 @@ interface Note {
   user_id: string;
   views?: number;
   likes?: number;
+  privacy?: "public" | "university" | string | null;
   universities?: { name: string } | null;
   faculties?: { name: string } | null;
   profiles?: { full_name?: string; username?: string } | null;
@@ -112,6 +113,8 @@ function SearchContent() {
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [currentUserUniId, setCurrentUserUniId] = useState<string | null>(null);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
@@ -270,6 +273,7 @@ function SearchContent() {
   }, [initialField]);
 
   useEffect(() => {
+    fetchCurrentUser();
     fetchUniversities();
     fetchAllNotes();
     fetchUserBookmarks();
@@ -297,6 +301,29 @@ function SearchContent() {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, selectedUniversity, selectedFaculty, selectedField, sortBy]);
+
+  async function fetchCurrentUser() {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        setCurrentUserId(user.id);
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("university_id")
+          .eq("id", user.id)
+          .single();
+
+        if (prof?.university_id) {
+          setCurrentUserUniId(prof.university_id);
+        }
+      }
+    } catch {
+      // Abaikan jika pengguna belum log masuk
+    }
+  }
 
   async function fetchUniversities() {
     const { data } = await supabase
@@ -554,8 +581,19 @@ function SearchContent() {
         !selectedField ||
         (note.field || "").toLowerCase().includes(selectedField.toLowerCase());
 
+      // Tapisan Privasi: public, nota sendiri, atau universiti yang sama
+      const matchesPrivacy =
+        !note.privacy ||
+        note.privacy === "public" ||
+        note.user_id === currentUserId ||
+        Boolean(currentUserUniId && note.university_id === currentUserUniId);
+
       return (
-        matchesSearch && matchesUniversity && matchesFaculty && matchesField
+        matchesSearch &&
+        matchesUniversity &&
+        matchesFaculty &&
+        matchesField &&
+        matchesPrivacy
       );
     })
     .sort((a, b) => {
@@ -952,7 +990,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-gray-400">Memuatkan...</div>
+        <div className="p-12 text-center text-gray-400">Loading...</div>
       }
     >
       <SearchContent />

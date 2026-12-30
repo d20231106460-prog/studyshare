@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useSettings } from "@/app/SettingsContext";
+import Link from "next/link";
 
 interface University {
   id: string;
@@ -33,6 +34,7 @@ export default function MyNotesPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFieldFilter, setSelectedFieldFilter] = useState("ALL");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "az">("newest");
 
   // State untuk Modal Edit
   const [editingNote, setEditingNote] = useState<Note | null>(null);
@@ -56,6 +58,10 @@ export default function MyNotesPage() {
       uploadNewBtn: "Muat Naik Nota Baharu",
       searchPlaceholder: "Cari nota atau subjek...",
       allFields: "Semua Bidang",
+      sortNewest: "Terbaharu",
+      sortOldest: "Terlama",
+      sortAZ: "Tajuk (A - Z)",
+      notesCount: "nota",
       thTitle: "Tajuk Nota",
       thSubject: "Subjek",
       thField: "Bidang",
@@ -65,6 +71,7 @@ export default function MyNotesPage() {
       thActions: "Tindakan",
       loadingNotes: "Memuatkan nota anda...",
       noNotes: "Tiada nota dijumpai.",
+      noNotesDesc: "Cuba tukar kata kunci carian atau muat naik nota baharu.",
       openFileTitle: "Buka / Muat Turun Fail",
       editTitle: "Edit Nota",
       deleteTitle: "Padam Nota",
@@ -95,6 +102,10 @@ export default function MyNotesPage() {
       uploadNewBtn: "Upload New Note",
       searchPlaceholder: "Search notes or subjects...",
       allFields: "All Fields",
+      sortNewest: "Newest",
+      sortOldest: "Oldest",
+      sortAZ: "Title (A - Z)",
+      notesCount: "notes",
       thTitle: "Note Title",
       thSubject: "Subject",
       thField: "Field",
@@ -104,6 +115,7 @@ export default function MyNotesPage() {
       thActions: "Actions",
       loadingNotes: "Loading your notes...",
       noNotes: "No notes found.",
+      noNotesDesc: "Try adjusting your search or upload a new note.",
       openFileTitle: "Open / Download File",
       editTitle: "Edit Note",
       deleteTitle: "Delete Note",
@@ -305,7 +317,7 @@ export default function MyNotesPage() {
     const { error } = await supabase.from("notes").delete().eq("id", id);
 
     if (!error) {
-      setNotes(notes.filter((note) => note.id !== id));
+      setNotes((prev) => prev.filter((note) => note.id !== id));
       alert(t.successDelete);
     } else {
       alert(t.failDelete + error.message);
@@ -318,30 +330,59 @@ export default function MyNotesPage() {
     return ext || "FILE";
   };
 
-  const filteredNotes = notes.filter((note) => {
-    const matchesSearch =
-      note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      note.subject.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesField =
-      selectedFieldFilter === "ALL" ||
-      note.field.toLowerCase().includes(selectedFieldFilter.toLowerCase());
-    return matchesSearch && matchesField;
-  });
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr).toLocaleDateString(
+      language === "en" ? "en-US" : "ms-MY",
+      {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      },
+    );
+
+  // Tapis & Susun Nota
+  const filteredNotes = notes
+    .filter((note) => {
+      const matchesSearch =
+        note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        note.subject.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesField =
+        selectedFieldFilter === "ALL" ||
+        note.field.toLowerCase().includes(selectedFieldFilter.toLowerCase());
+      return matchesSearch && matchesField;
+    })
+    .sort((a, b) => {
+      if (sortBy === "az") {
+        return a.title.localeCompare(b.title);
+      }
+      const dateA = new Date(a.created_at).getTime();
+      const dateB = new Date(b.created_at).getTime();
+      return sortBy === "oldest" ? dateA - dateB : dateB - dateA;
+    });
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="p-4 sm:p-6 lg:p-8 min-h-screen bg-slate-50 dark:bg-[#050914] text-slate-900 dark:text-white transition-colors duration-200">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header Baris Atas */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              {t.title}
-            </h1>
-            <p className="text-sm text-gray-400 mt-1">{t.subtitle}</p>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {t.title}
+              </h1>
+              {!loading && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                  {filteredNotes.length} {t.notesCount}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
+              {t.subtitle}
+            </p>
           </div>
-          <a
+          <Link
             href="/dashboard/upload"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-colors shadow-lg shadow-cyan-500/20 shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white dark:text-slate-950 bg-cyan-500 dark:bg-cyan-400 hover:bg-cyan-600 dark:hover:bg-cyan-300 transition-colors shadow-lg shadow-cyan-500/20 shrink-0"
           >
             <svg
               className="w-4 h-4"
@@ -357,14 +398,14 @@ export default function MyNotesPage() {
               />
             </svg>
             {t.uploadNewBtn}
-          </a>
+          </Link>
         </div>
 
-        {/* Baris Carian & Penapis */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        {/* Baris Carian, Penapis Bidang & Susunan (Sort) */}
+        <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <svg
-              className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-gray-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -381,178 +422,263 @@ export default function MyNotesPage() {
               placeholder={t.searchPlaceholder}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#0c1427]/80 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition-colors"
+              className="w-full bg-white dark:bg-[#0c1427]/80 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-500 focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 transition-colors"
             />
           </div>
 
-          <select
-            value={selectedFieldFilter}
-            onChange={(e) => setSelectedFieldFilter(e.target.value)}
-            className="bg-[#0c1427]/80 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 transition-colors cursor-pointer"
-          >
-            <option value="ALL">{t.allFields}</option>
-            {fields.map((f) => (
-              <option key={f.key} value={f.key}>
-                {f.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <select
+              value={selectedFieldFilter}
+              onChange={(e) => setSelectedFieldFilter(e.target.value)}
+              className="bg-white dark:bg-[#0c1427]/80 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 transition-colors cursor-pointer"
+            >
+              <option value="ALL">{t.allFields}</option>
+              {fields.map((f) => (
+                <option key={f.key} value={f.key}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as "newest" | "oldest" | "az")
+              }
+              className="bg-white dark:bg-[#0c1427]/80 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 transition-colors cursor-pointer"
+            >
+              <option value="newest">{t.sortNewest}</option>
+              <option value="oldest">{t.sortOldest}</option>
+              <option value="az">{t.sortAZ}</option>
+            </select>
+          </div>
         </div>
 
-        {/* Jadual Senarai Nota */}
-        <div className="bg-[#0c1427]/80 border border-slate-800 rounded-2xl overflow-hidden backdrop-blur-md shadow-2xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-300">
-              <thead className="bg-[#080d1a] text-xs uppercase text-gray-400 border-b border-slate-800 font-bold tracking-wider">
-                <tr>
-                  <th className="p-4 pl-6">{t.thTitle}</th>
-                  <th className="p-4">{t.thSubject}</th>
-                  <th className="p-4">{t.thField}</th>
-                  <th className="p-4">{t.thUniFac}</th>
-                  <th className="p-4">{t.thFileType}</th>
-                  <th className="p-4">{t.thDate}</th>
-                  <th className="p-4 pr-6 text-right">{t.thActions}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {loading ? (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="p-8 text-center text-gray-400 font-medium"
-                    >
-                      {t.loadingNotes}
-                    </td>
-                  </tr>
-                ) : filteredNotes.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="p-8 text-center text-gray-400 font-medium"
-                    >
-                      {t.noNotes}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredNotes.map((note) => (
-                    <tr
-                      key={note.id}
-                      className="hover:bg-slate-900/40 transition-colors"
-                    >
-                      <td className="p-4 pl-6 font-semibold text-white max-w-xs truncate">
-                        {note.title}
-                      </td>
-                      <td className="p-4 text-gray-300">{note.subject}</td>
-                      <td className="p-4 text-cyan-400 font-medium">
-                        {note.field}
-                      </td>
-                      <td className="p-4 text-xs text-gray-400 max-w-xs truncate">
-                        <div>{note.universities?.name || "-"}</div>
-                        <div className="text-gray-500 text-[11px]">
-                          {note.faculties?.name || "-"}
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase">
-                          {getFileType(note.file_url)}
-                        </span>
-                      </td>
-                      <td className="p-4 text-xs text-gray-400">
-                        {new Date(note.created_at).toLocaleDateString(
-                          language === "en" ? "en-US" : "ms-MY",
-                          {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
-                      </td>
-                      <td className="p-4 pr-6 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <a
-                            href={note.file_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="p-2 text-cyan-400 hover:bg-cyan-500/10 rounded-lg transition-colors cursor-pointer"
-                            title={t.openFileTitle}
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                              />
-                            </svg>
-                          </a>
-
-                          <button
-                            onClick={() => handleOpenEdit(note)}
-                            className="p-2 text-yellow-400 hover:bg-yellow-500/10 rounded-lg transition-colors cursor-pointer"
-                            title={t.editTitle}
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                          </button>
-
-                          <button
-                            onClick={() => handleDeleteNote(note.id)}
-                            className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
-                            title={t.deleteTitle}
-                          >
-                            <svg
-                              className="w-4 h-4"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-                      </td>
+        {/* Kontena Senarai Nota */}
+        <div className="bg-white dark:bg-[#0c1427]/80 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm dark:shadow-2xl">
+          {loading ? (
+            <div className="p-10 text-center text-slate-500 dark:text-gray-400 text-sm font-medium">
+              {t.loadingNotes}
+            </div>
+          ) : filteredNotes.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-gray-500 flex items-center justify-center mx-auto">
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                {t.noNotes}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-gray-400">
+                {t.noNotesDesc}
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* 1. PAPARAN DESKTOP (JADUAL) */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-sm text-slate-700 dark:text-gray-300">
+                  <thead className="bg-slate-50 dark:bg-[#080d1a] text-xs uppercase text-slate-500 dark:text-gray-400 border-b border-slate-200 dark:border-slate-800 font-bold tracking-wider">
+                    <tr>
+                      <th className="p-4 pl-6">{t.thTitle}</th>
+                      <th className="p-4">{t.thSubject}</th>
+                      <th className="p-4">{t.thField}</th>
+                      <th className="p-4">{t.thUniFac}</th>
+                      <th className="p-4 whitespace-nowrap">{t.thFileType}</th>
+                      <th className="p-4 whitespace-nowrap">{t.thDate}</th>
+                      <th className="p-4 pr-6 text-right whitespace-nowrap">
+                        {t.thActions}
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
+                    {filteredNotes.map((note) => (
+                      <tr
+                        key={note.id}
+                        className="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors"
+                      >
+                        <td
+                          className="p-4 pl-6 font-semibold text-slate-900 dark:text-white max-w-xs truncate"
+                          title={note.title}
+                        >
+                          {note.title}
+                        </td>
+                        <td className="p-4 text-slate-600 dark:text-gray-300">
+                          {note.subject}
+                        </td>
+                        <td className="p-4 text-cyan-600 dark:text-cyan-400 font-medium whitespace-nowrap">
+                          {note.field}
+                        </td>
+                        <td className="p-4 text-xs text-slate-600 dark:text-gray-400 max-w-xs truncate">
+                          <div>{note.universities?.name || "-"}</div>
+                          <div className="text-slate-400 dark:text-gray-500 text-[11px] truncate">
+                            {note.faculties?.name || "-"}
+                          </div>
+                        </td>
+                        <td className="p-4 whitespace-nowrap">
+                          <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 uppercase">
+                            {getFileType(note.file_url)}
+                          </span>
+                        </td>
+                        <td className="p-4 text-xs text-slate-500 dark:text-gray-400 whitespace-nowrap">
+                          {formatDate(note.created_at)}
+                        </td>
+                        <td className="p-4 pr-6 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <a
+                              href={note.file_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="p-2 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 rounded-lg transition-colors cursor-pointer"
+                              title={t.openFileTitle}
+                            >
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                />
+                              </svg>
+                            </a>
+
+                            <button
+                              onClick={() => handleOpenEdit(note)}
+                              className="p-2 text-amber-500 dark:text-yellow-400 hover:bg-amber-500/10 dark:hover:bg-yellow-500/10 rounded-lg transition-colors cursor-pointer"
+                              title={t.editTitle}
+                            >
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                              </svg>
+                            </button>
+
+                            <button
+                              onClick={() => handleDeleteNote(note.id)}
+                              className="p-2 text-red-500 dark:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                              title={t.deleteTitle}
+                            >
+                              <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth="2"
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* 2. PAPARAN TELEFON (CARD LAYOUT) */}
+              <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800/80">
+                {filteredNotes.map((note) => (
+                  <div key={note.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                          {note.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+                          {note.subject}
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 uppercase shrink-0">
+                        {getFileType(note.file_url)}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-slate-500 dark:text-gray-400 space-y-0.5">
+                      <p className="text-cyan-600 dark:text-cyan-400 font-medium">
+                        {note.field}
+                      </p>
+                      <p>{note.universities?.name || "-"}</p>
+                      <p className="text-[11px] text-slate-400 dark:text-gray-500">
+                        {formatDate(note.created_at)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2">
+                      <a
+                        href={note.file_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20"
+                      >
+                        {t.openFileTitle}
+                      </a>
+                      <button
+                        onClick={() => handleOpenEdit(note)}
+                        className="px-3 py-2 rounded-xl text-xs font-semibold text-amber-600 dark:text-yellow-400 bg-amber-500/10 border border-amber-500/20 cursor-pointer"
+                        title={t.editTitle}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteNote(note.id)}
+                        className="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 cursor-pointer"
+                        title={t.deleteTitle}
+                      >
+                        Padam
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* MODAL EDIT NOTA */}
       {editingNote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-[#0c1427] border border-slate-800 rounded-3xl p-6 sm:p-8 w-full max-w-lg shadow-2xl">
-            <h2 className="text-xl font-bold text-white mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-[#0c1427] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 w-full max-w-lg shadow-2xl">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
               {t.modalHeader}
             </h2>
-            <p className="text-xs text-gray-400 mb-5">{t.modalSubtitle}</p>
+            <p className="text-xs text-slate-500 dark:text-gray-400 mb-5">
+              {t.modalSubtitle}
+            </p>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-300 mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-slate-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
                   {t.labelTitle}
                 </label>
                 <input
@@ -560,20 +686,20 @@ export default function MyNotesPage() {
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full bg-[#050914] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-slate-50 dark:bg-[#050914] border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
                     {t.labelUni}
                   </label>
                   <select
                     required
                     value={editUniversity}
                     onChange={(e) => setEditUniversity(e.target.value)}
-                    className="w-full bg-[#050914] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-[#050914] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 cursor-pointer"
                   >
                     <option value="" disabled>
                       {t.selectUni}
@@ -587,7 +713,7 @@ export default function MyNotesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
                     {t.labelFaculty}
                   </label>
                   <select
@@ -595,7 +721,7 @@ export default function MyNotesPage() {
                     value={editFaculty}
                     onChange={(e) => setEditFaculty(e.target.value)}
                     disabled={!editUniversity}
-                    className="w-full bg-[#050914] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 disabled:opacity-50 cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-[#050914] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 disabled:opacity-50 cursor-pointer"
                   >
                     <option value="" disabled>
                       {editUniversity ? t.selectFaculty : t.selectUniFirst}
@@ -611,14 +737,14 @@ export default function MyNotesPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
                     {t.labelField}
                   </label>
                   <select
                     required
                     value={editField}
                     onChange={(e) => setEditField(e.target.value)}
-                    className="w-full bg-[#050914] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 cursor-pointer"
+                    className="w-full bg-slate-50 dark:bg-[#050914] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400 cursor-pointer"
                   >
                     <option value="" disabled>
                       {t.selectField}
@@ -632,7 +758,7 @@ export default function MyNotesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-300 mb-1.5 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">
                     {t.labelSubject}
                   </label>
                   <input
@@ -640,23 +766,23 @@ export default function MyNotesPage() {
                     required
                     value={editSubject}
                     onChange={(e) => setEditSubject(e.target.value)}
-                    className="w-full bg-[#050914] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full bg-slate-50 dark:bg-[#050914] border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-400"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setEditingNote(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-300 bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-gray-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
                   {t.cancelBtn}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-colors disabled:opacity-50 cursor-pointer shadow-lg shadow-cyan-500/20"
+                  className="px-5 py-2 rounded-xl text-xs font-bold text-white dark:text-slate-950 bg-cyan-500 dark:bg-cyan-400 hover:bg-cyan-600 dark:hover:bg-cyan-300 transition-colors disabled:opacity-50 cursor-pointer shadow-lg shadow-cyan-500/20"
                 >
                   {saving ? t.savingBtn : t.saveBtn}
                 </button>
